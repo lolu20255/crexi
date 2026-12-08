@@ -8,6 +8,13 @@
       "when": 1796669269394,
       "tag": "0000_common_quicksilver",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796741956240,
+      "tag": "0001_organic_hellfire_club",
+      "breakpoints": true
     }
   ]
 }

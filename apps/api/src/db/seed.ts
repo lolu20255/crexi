@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
@@ -5,6 +6,8 @@ import * as schema from './schema.js';
 import { favorites, listings, users, type NewListing, type PropertyType } from './schema.js';
 
 const LISTING_COUNT = 50;
+const DEMO_USER = { name: 'Demo Investor', email: 'demo@example.com', password: 'demo1234' };
+const BCRYPT_COST = 10;
 const CITIES = [
   { city: 'Boca Raton', state: 'FL', zip: '33431' },
   { city: 'Miami', state: 'FL', zip: '33130' },
@@ -86,7 +89,8 @@ async function seed() {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   const db = drizzle(pool, { schema });
   await db.execute(sql`truncate ${favorites}, ${listings}, ${users} restart identity cascade`);
-  await db.insert(users).values({ name: 'Demo Investor', email: 'demo@example.com' });
+  const { password, ...demoUser } = DEMO_USER;
+  await db.insert(users).values({ ...demoUser, passwordHash: await bcrypt.hash(password, BCRYPT_COST) });
   const rows = Array.from({ length: LISTING_COUNT }, (_, index) => buildListing(index));
   await db.insert(listings).values(rows);
   console.log(`Seeded 1 user and ${rows.length} listings`);
