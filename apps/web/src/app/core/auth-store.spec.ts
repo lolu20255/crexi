@@ -24,6 +24,30 @@ describe('AuthStore', () => {
 
   afterEach(() => httpTesting.verify());
 
+  it('drops a stored session whose token has expired', () => {
+    localStorage.setItem(TOKEN_STORAGE_KEY, jwtExpiringIn(-60));
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(DEMO_USER));
+
+    const store = TestBed.inject(AuthStore);
+
+    expect(store.isSignedIn()).toBe(false);
+    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
+  });
+
+  it('hasLiveSession ends a session once its token expires', () => {
+    vi.useFakeTimers();
+    localStorage.setItem(TOKEN_STORAGE_KEY, jwtExpiringIn(60));
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(DEMO_USER));
+    const store = TestBed.inject(AuthStore);
+    expect(store.hasLiveSession()).toBe(true);
+
+    vi.advanceTimersByTime(61_000);
+
+    expect(store.hasLiveSession()).toBe(false);
+    expect(store.isSignedIn()).toBe(false);
+    vi.useRealTimers();
+  });
+
   it('starts signed out when nothing is stored', () => {
     const store = TestBed.inject(AuthStore);
 
@@ -94,3 +118,8 @@ describe('AuthStore', () => {
     expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
   });
 });
+
+function jwtExpiringIn(seconds: number): string {
+  const payload = btoa(JSON.stringify({ sub: 1, exp: Math.floor(Date.now() / 1000) + seconds }));
+  return `header.${payload}.signature`;
+}

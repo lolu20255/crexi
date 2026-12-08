@@ -8,7 +8,7 @@ describe('authGuard', () => {
   const signedIn = signal(false);
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: AuthStore, useValue: { isSignedIn: signedIn } }] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: AuthStore, useValue: { hasLiveSession: () => signedIn() } }] });
   });
 
   function runGuard(url: string) {
