@@ -32,6 +32,6 @@ export class FavoritesPage {
   private readonly favorites = inject(FavoritesStore);
   protected readonly saved = httpResource<Listing[]>(() => '/api/favorites');
   protected readonly visible = computed(() =>
-    (this.saved.value() ?? []).filter((listing) => this.favorites.isFavorite(listing.id)),
+    (this.saved.hasValue() ? this.saved.value() : []).filter((listing) => this.favorites.isFavorite(listing.id)),
   ); // Un-saving a card hides it right away without refetching.
 }
