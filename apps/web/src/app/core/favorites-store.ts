@@ -1,19 +1,27 @@
 import { HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { AuthStore } from './auth-store';
 
 const FAVORITES_URL = '/api/favorites';
 
-/** Holds the demo user's favorite listing ids; toggles are optimistic and roll back on error. */
+/** Holds the signed-in user's favorite listing ids; toggles are optimistic and roll back on error. */
 @Injectable({ providedIn: 'root' })
 export class FavoritesStore {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthStore);
   private readonly ids = signal<ReadonlySet<number>>(new Set());
 
   readonly count = computed(() => this.ids().size);
 
   constructor() {
-    this.load();
+    effect(() => {
+      if (!this.auth.isSignedIn()) {
+        this.ids.set(new Set());
+        return;
+      }
+      untracked(() => this.load()); // The request reads the token; only sign-in changes should rerun this.
+    });
   }
 
   isFavorite(listingId: number): boolean {
@@ -37,7 +45,7 @@ export class FavoritesStore {
   private async load(): Promise<void> {
     try {
       const ids = await firstValueFrom(this.http.get<number[]>(`${FAVORITES_URL}/ids`));
-      this.ids.set(new Set(ids));
+      if (this.auth.isSignedIn()) this.ids.set(new Set(ids)); // Drop a late answer that lands after logout.
     } catch (error) {
       console.error('Could not load favorites', error);
     }

@@ -1,8 +1,9 @@
-import { HttpErrorResponse, httpResource } from '@angular/common/http';
+import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input, numberAttribute, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { extractMessages } from '../../core/http-errors';
 import { LISTINGS_URL, ListingsApi } from '../../core/listings-api';
 import {
   LISTING_STATUSES,
@@ -97,11 +98,4 @@ export class ListingFormPage {
     const imageUrls = imageUrlsText.split('\n').map((url) => url.trim()).filter(Boolean);
     return { ...values, state: values.state.toUpperCase(), imageUrls };
   }
-}
-
-function extractMessages(error: unknown): string[] {
-  if (!(error instanceof HttpErrorResponse)) return ['Something went wrong. Try again.'];
-  const message = error.error?.message;
-  if (Array.isArray(message)) return message;
-  return [typeof message === 'string' ? message : `Request failed (${error.status})`];
 }

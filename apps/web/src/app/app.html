@@ -9,7 +9,15 @@
       Saved
       @if (favorites.count()) { <span class="ml-1 rounded-full bg-rose-500 px-1.5 text-xs text-white">{{ favorites.count() }}</span> }
     </a>
-    <a routerLink="/listings/new" class="ml-auto rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">List a property</a>
+    <div class="ml-auto flex items-center gap-4">
+      @if (auth.user(); as user) {
+        <a routerLink="/profile" routerLinkActive="text-brand-600" class="text-sm font-medium text-slate-600 hover:text-slate-900" data-testid="header-user">{{ user.name }}</a>
+        <button type="button" (click)="logout()" class="text-sm font-medium text-slate-600 hover:text-slate-900">Log out</button>
+      } @else {
+        <a routerLink="/login" class="text-sm font-medium text-slate-600 hover:text-slate-900">Log in</a>
+      }
+      <a routerLink="/listings/new" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">List a property</a>
+    </div>
   </nav>
 </header>
 <main>

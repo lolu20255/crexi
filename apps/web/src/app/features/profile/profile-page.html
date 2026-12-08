@@ -1,0 +1,52 @@
+<section class="mx-auto max-w-xl px-4 py-8">
+  <h1 class="text-2xl font-bold">Your profile</h1>
+
+  @if (me.error()) {
+    <p class="mt-6 rounded-lg bg-rose-50 p-4 text-rose-700">Could not load your profile.</p>
+  }
+
+  @if (me.hasValue()) {
+    @let user = me.value();
+    <dl class="mt-6 grid grid-cols-2 gap-4 rounded-xl bg-white p-5 text-sm shadow-sm ring-1 ring-slate-200">
+      <div>
+        <dt class="text-slate-500">Email</dt>
+        <dd class="mt-1 font-medium" data-testid="profile-email">{{ user.email }}</dd>
+      </div>
+      <div>
+        <dt class="text-slate-500">Member since</dt>
+        <dd class="mt-1 font-medium" data-testid="profile-member-since">{{ user.createdAt | date: 'MMMM y' }}</dd>
+      </div>
+    </dl>
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="mt-6 space-y-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200" novalidate>
+      <label class="block">
+        <span class="text-sm font-medium">Name</span>
+        <input formControlName="name" autocomplete="name" class="field" />
+        @if (showError('name')) { <span class="error">Required.</span> }
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium">Phone</span>
+        <input formControlName="phone" type="tel" autocomplete="tel" class="field" />
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium">Company</span>
+        <input formControlName="company" autocomplete="organization" class="field" />
+      </label>
+
+      @if (serverErrors().length) {
+        <ul class="list-disc rounded-lg bg-rose-50 p-4 pl-8 text-sm text-rose-700">
+          @for (message of serverErrors(); track message) { <li>{{ message }}</li> }
+        </ul>
+      }
+      @if (saved() && form.pristine) {
+        <p role="status" class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">Profile saved.</p>
+      }
+
+      <button type="submit" [disabled]="saving()" class="w-full rounded-lg bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
+        {{ saving() ? 'Saving...' : 'Save profile' }}
+      </button>
+    </form>
+  } @else if (me.isLoading()) {
+    <p class="mt-6 text-slate-500">Loading...</p>
+  }
+</section>
