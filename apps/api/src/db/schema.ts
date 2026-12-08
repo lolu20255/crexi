@@ -30,7 +30,10 @@ export const listingStatusEnum = pgEnum('listing_status', LISTING_STATUSES);
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
   name: text('name').notNull(),
-  email: varchar('email', { length: 255 }).notNull().unique(),
+  email: varchar('email', { length: 255 }).notNull().unique(), // Stored lowercased; login normalizes before lookup.
+  passwordHash: text('password_hash').notNull(),
+  phone: text('phone'),
+  company: text('company'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -75,6 +78,7 @@ export const favorites = pgTable(
   (table) => [primaryKey({ columns: [table.userId, table.listingId] })],
 );
 
+export type User = typeof users.$inferSelect;
 export type Listing = typeof listings.$inferSelect;
 export type NewListing = typeof listings.$inferInsert;
 export type PropertyType = (typeof PROPERTY_TYPES)[number];

@@ -1,31 +1,32 @@
-import { Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Put } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Put, UseGuards } from '@nestjs/common';
+import { CurrentUserId } from '../auth/current-user-id.decorator.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { FavoritesService } from './favorites.service.js';
 
-const DEMO_USER_ID = 1; // No auth in the MVP: every request acts as the seeded demo user.
-
 @Controller('favorites')
+@UseGuards(JwtAuthGuard)
 export class FavoritesController {
   constructor(private readonly favoritesService: FavoritesService) {}
 
   @Get()
-  findListings() {
-    return this.favoritesService.findListings(DEMO_USER_ID);
+  findListings(@CurrentUserId() userId: number) {
+    return this.favoritesService.findListings(userId);
   }
 
   @Get('ids')
-  findListingIds() {
-    return this.favoritesService.findListingIds(DEMO_USER_ID);
+  findListingIds(@CurrentUserId() userId: number) {
+    return this.favoritesService.findListingIds(userId);
   }
 
   @Put(':listingId')
   @HttpCode(204)
-  add(@Param('listingId', ParseIntPipe) listingId: number) {
-    return this.favoritesService.add(DEMO_USER_ID, listingId);
+  add(@CurrentUserId() userId: number, @Param('listingId', ParseIntPipe) listingId: number) {
+    return this.favoritesService.add(userId, listingId);
   }
 
   @Delete(':listingId')
   @HttpCode(204)
-  remove(@Param('listingId', ParseIntPipe) listingId: number) {
-    return this.favoritesService.remove(DEMO_USER_ID, listingId);
+  remove(@CurrentUserId() userId: number, @Param('listingId', ParseIntPipe) listingId: number) {
+    return this.favoritesService.remove(userId, listingId);
   }
 }

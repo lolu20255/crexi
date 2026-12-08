@@ -1,4 +1,6 @@
 import { Component, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthStore, loginUrlTree } from '../core/auth-store';
 import { FavoritesStore } from '../core/favorites-store';
 
 @Component({
@@ -20,10 +22,16 @@ import { FavoritesStore } from '../core/favorites-store';
 export class FavoriteButton {
   readonly listingId = input.required<number>();
   protected readonly favorites = inject(FavoritesStore);
+  private readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
 
   protected onClick(event: MouseEvent): void {
     event.preventDefault(); // The button sits inside a card link.
     event.stopPropagation();
+    if (!this.auth.isSignedIn()) {
+      this.router.navigateByUrl(loginUrlTree(this.router, this.router.url));
+      return;
+    }
     this.favorites.toggle(this.listingId());
   }
 }
