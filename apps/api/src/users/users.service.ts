@@ -15,6 +15,11 @@ export class UsersService {
     return user;
   }
 
+  async exists(id: number): Promise<boolean> {
+    const [user] = await this.db.select({ id: users.id }).from(users).where(eq(users.id, id));
+    return user !== undefined;
+  }
+
   async findProfile(id: number): Promise<PublicUser> {
     const [user] = await this.db.select().from(users).where(eq(users.id, id));
     if (!user) throw new UnauthorizedException(); // Token outlived its user.
