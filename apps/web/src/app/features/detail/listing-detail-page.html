@@ -1,0 +1,69 @@
+<section class="mx-auto max-w-6xl px-4 py-6">
+  <a routerLink="/" class="text-sm font-medium text-brand-600 hover:underline">&larr; Back to search</a>
+
+  @if (listing.isLoading() && !listing.hasValue()) {
+    <div class="mt-6 h-96 animate-pulse rounded-xl bg-slate-200"></div>
+  } @else if (listing.error()) {
+    <p class="mt-6 rounded-lg bg-rose-50 p-4 text-rose-700">This listing could not be found.</p>
+  } @else if (listing.value(); as item) {
+    <div class="mt-4 grid gap-8 lg:grid-cols-3">
+      <div class="lg:col-span-2">
+        <div class="relative aspect-[16/10] overflow-hidden rounded-xl bg-slate-100">
+          @if (item.imageUrls[activePhoto()]; as photo) {
+            <img [src]="photo" [alt]="item.title" class="size-full object-cover" />
+          }
+          <div class="absolute right-4 top-4"><app-favorite-button [listingId]="item.id" /></div>
+        </div>
+        @if (item.imageUrls.length > 1) {
+          <div class="mt-3 flex gap-3">
+            @for (photo of item.imageUrls; track photo; let index = $index) {
+              <button type="button" (click)="activePhoto.set(index)" [class.ring-brand-500]="index === activePhoto()" class="h-16 w-24 overflow-hidden rounded-lg ring-2 ring-transparent">
+                <img [src]="photo" alt="" class="size-full object-cover" />
+              </button>
+            }
+          </div>
+        }
+
+        <h1 class="mt-6 text-2xl font-bold">{{ item.title }}</h1>
+        <p class="text-slate-600">{{ item.address }}, {{ item.city }}, {{ item.state }} {{ item.zip }}</p>
+
+        <dl class="mt-6 grid grid-cols-2 gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:grid-cols-3">
+          @for (fact of facts(); track fact.label) {
+            <div>
+              <dt class="text-xs uppercase tracking-wide text-slate-500">{{ fact.label }}</dt>
+              <dd class="font-semibold">{{ fact.value }}</dd>
+            </div>
+          }
+        </dl>
+
+        <h2 class="mt-8 text-lg font-semibold">About this property</h2>
+        <p class="mt-2 whitespace-pre-line leading-relaxed text-slate-700">{{ item.description }}</p>
+      </div>
+
+      <aside class="space-y-4">
+        <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <p class="text-sm text-slate-500">{{ item.propertyType | propertyType }} &middot; For {{ item.listingType }}</p>
+          <p class="mt-1 text-3xl font-bold">{{ item | listingPrice }}</p>
+          @if (item.status !== 'active') {
+            <span class="mt-2 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{{ item.status === 'sold' ? 'Sold' : 'Under contract' }}</span>
+          }
+        </div>
+
+        <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Listing broker</p>
+          <p class="mt-1 font-semibold">{{ item.brokerName }}</p>
+          <p class="text-sm text-slate-600">{{ item.brokerCompany }}</p>
+          <a [href]="'tel:' + item.brokerPhone" class="mt-4 block rounded-lg bg-brand-600 py-2.5 text-center font-semibold text-white hover:bg-brand-700">Call {{ item.brokerPhone }}</a>
+          <a [href]="'mailto:' + item.brokerEmail + '?subject=' + item.title" class="mt-2 block rounded-lg py-2.5 text-center font-semibold text-brand-600 ring-1 ring-brand-600 hover:bg-brand-50">Email broker</a>
+        </div>
+
+        <div class="flex gap-2">
+          <a [routerLink]="['/listings', item.id, 'edit']" class="flex-1 rounded-lg py-2 text-center text-sm font-medium ring-1 ring-slate-300 hover:bg-white">Edit listing</a>
+          <button type="button" (click)="delete()" [disabled]="deleting()" class="flex-1 rounded-lg py-2 text-sm font-medium text-rose-600 ring-1 ring-rose-200 hover:bg-rose-50 disabled:opacity-50">
+            {{ deleting() ? 'Deleting...' : 'Delete' }}
+          </button>
+        </div>
+      </aside>
+    </div>
+  }
+</section>

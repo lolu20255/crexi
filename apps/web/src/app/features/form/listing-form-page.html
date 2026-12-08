@@ -1,0 +1,104 @@
+<section class="mx-auto max-w-3xl px-4 py-6">
+  <a [routerLink]="isEdit() ? ['/listings', id()] : '/'" class="text-sm font-medium text-brand-600 hover:underline">&larr; Cancel</a>
+  <h1 class="mt-3 text-2xl font-bold">{{ isEdit() ? 'Edit listing' : 'List a property' }}</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-6" novalidate>
+    <fieldset class="space-y-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-slate-500">Property</legend>
+      <label class="block">
+        <span class="text-sm font-medium">Title</span>
+        <input formControlName="title" class="field" placeholder="Single-Tenant NNN Retail in Boca Raton" />
+        @if (showError('title')) { <span class="error">At least 5 characters.</span> }
+      </label>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <label class="block">
+          <span class="text-sm font-medium">Property type</span>
+          <select formControlName="propertyType" class="field">
+            @for (type of PROPERTY_TYPES; track type) { <option [value]="type">{{ PROPERTY_TYPE_LABELS[type] }}</option> }
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-sm font-medium">Listing type</span>
+          <select formControlName="listingType" class="field">
+            @for (type of LISTING_TYPES; track type) { <option [value]="type">For {{ type }}</option> }
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-sm font-medium">Status</span>
+          <select formControlName="status" class="field">
+            @for (status of LISTING_STATUSES; track status) { <option [value]="status">{{ status.replace('_', ' ') }}</option> }
+          </select>
+        </label>
+      </div>
+      <label class="block">
+        <span class="text-sm font-medium">Description</span>
+        <textarea formControlName="description" rows="4" class="field"></textarea>
+        @if (showError('description')) { <span class="error">At least 20 characters.</span> }
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium">Photo URLs <span class="text-slate-400">(one per line)</span></span>
+        <textarea formControlName="imageUrlsText" rows="2" class="field font-mono text-xs"></textarea>
+      </label>
+    </fieldset>
+
+    <fieldset class="grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2">
+      <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-slate-500">Financials &amp; size</legend>
+      @if (form.controls.listingType.value === 'sale') {
+        <label class="block"><span class="text-sm font-medium">Asking price ($)</span><input formControlName="price" type="number" class="field" /></label>
+        <label class="block"><span class="text-sm font-medium">Cap rate (%)</span><input formControlName="capRate" type="number" step="0.01" class="field" />
+          @if (showError('capRate')) { <span class="error">Between 0 and 100.</span> }
+        </label>
+        <label class="block"><span class="text-sm font-medium">NOI ($/yr)</span><input formControlName="noi" type="number" class="field" /></label>
+      } @else {
+        <label class="block"><span class="text-sm font-medium">Lease rate ($/SF/yr)</span><input formControlName="leaseRateSqftYear" type="number" step="0.01" class="field" /></label>
+      }
+      <label class="block"><span class="text-sm font-medium">Building size (SF)</span><input formControlName="buildingSizeSqft" type="number" class="field" /></label>
+      <label class="block"><span class="text-sm font-medium">Lot size (acres)</span><input formControlName="lotSizeAcres" type="number" step="0.01" class="field" /></label>
+      <label class="block"><span class="text-sm font-medium">Year built</span><input formControlName="yearBuilt" type="number" class="field" />
+        @if (showError('yearBuilt')) { <span class="error">Between 1800 and 2100.</span> }
+      </label>
+    </fieldset>
+
+    <fieldset class="grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:grid-cols-6">
+      <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-slate-500">Location</legend>
+      <label class="block sm:col-span-6"><span class="text-sm font-medium">Address</span><input formControlName="address" class="field" />
+        @if (showError('address')) { <span class="error">Required.</span> }
+      </label>
+      <label class="block sm:col-span-3"><span class="text-sm font-medium">City</span><input formControlName="city" class="field" />
+        @if (showError('city')) { <span class="error">Required.</span> }
+      </label>
+      <label class="block sm:col-span-1"><span class="text-sm font-medium">State</span><input formControlName="state" maxlength="2" class="field uppercase" />
+        @if (showError('state')) { <span class="error">2 letters.</span> }
+      </label>
+      <label class="block sm:col-span-2"><span class="text-sm font-medium">ZIP</span><input formControlName="zip" class="field" />
+        @if (showError('zip')) { <span class="error">5-digit ZIP.</span> }
+      </label>
+    </fieldset>
+
+    <fieldset class="grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2">
+      <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-slate-500">Broker</legend>
+      <label class="block"><span class="text-sm font-medium">Name</span><input formControlName="brokerName" class="field" />
+        @if (showError('brokerName')) { <span class="error">Required.</span> }
+      </label>
+      <label class="block"><span class="text-sm font-medium">Company</span><input formControlName="brokerCompany" class="field" />
+        @if (showError('brokerCompany')) { <span class="error">Required.</span> }
+      </label>
+      <label class="block"><span class="text-sm font-medium">Phone</span><input formControlName="brokerPhone" type="tel" class="field" />
+        @if (showError('brokerPhone')) { <span class="error">Enter a valid phone.</span> }
+      </label>
+      <label class="block"><span class="text-sm font-medium">Email</span><input formControlName="brokerEmail" type="email" class="field" />
+        @if (showError('brokerEmail')) { <span class="error">Enter a valid email.</span> }
+      </label>
+    </fieldset>
+
+    @if (serverErrors().length) {
+      <ul class="list-disc rounded-lg bg-rose-50 p-4 pl-8 text-sm text-rose-700">
+        @for (message of serverErrors(); track message) { <li>{{ message }}</li> }
+      </ul>
+    }
+
+    <button type="submit" [disabled]="saving()" class="w-full rounded-lg bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
+      {{ saving() ? 'Saving...' : isEdit() ? 'Save changes' : 'Publish listing' }}
+    </button>
+  </form>
+</section>

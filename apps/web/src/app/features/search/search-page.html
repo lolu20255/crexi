@@ -1,0 +1,73 @@
+<section class="mx-auto max-w-7xl px-4 py-6">
+  <form [formGroup]="form" class="mb-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <div class="flex flex-col gap-3 md:flex-row">
+      <input
+        formControlName="q"
+        type="search"
+        placeholder="Search by city, address or keyword"
+        class="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+      />
+      <select formControlName="listingType" class="rounded-lg border border-slate-300 px-3 py-2.5">
+        <option value="">For sale or lease</option>
+        <option value="sale">For sale</option>
+        <option value="lease">For lease</option>
+      </select>
+      <input formControlName="state" maxlength="2" placeholder="State (FL)" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 uppercase md:w-32" />
+      <select formControlName="sort" class="rounded-lg border border-slate-300 px-3 py-2.5">
+        @for (sort of LISTING_SORTS; track sort) {
+          <option [value]="sort">{{ SORT_LABELS[sort] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      @for (type of PROPERTY_TYPES; track type) {
+        <button
+          type="button"
+          (click)="toggleType(type)"
+          [class]="isTypeSelected(type) ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-700 ring-slate-300 hover:bg-slate-50'"
+          class="rounded-full px-3 py-1 text-sm ring-1 transition"
+        >
+          {{ PROPERTY_TYPE_LABELS[type] }}
+        </button>
+      }
+    </div>
+
+    <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-5">
+      <input formControlName="minPrice" type="number" min="0" placeholder="Min price" class="rounded-lg border border-slate-300 px-3 py-2" />
+      <input formControlName="maxPrice" type="number" min="0" placeholder="Max price" class="rounded-lg border border-slate-300 px-3 py-2" />
+      <input formControlName="minSize" type="number" min="0" placeholder="Min SF" class="rounded-lg border border-slate-300 px-3 py-2" />
+      <input formControlName="maxSize" type="number" min="0" placeholder="Max SF" class="rounded-lg border border-slate-300 px-3 py-2" />
+      <button type="button" (click)="resetFilters()" class="rounded-lg px-3 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50">Reset filters</button>
+    </div>
+  </form>
+
+  @if (results.error()) {
+    <p class="rounded-lg bg-rose-50 p-4 text-rose-700">Could not load listings. Is the API running?</p>
+  } @else {
+    <div class="mb-4 flex items-center justify-between text-sm text-slate-600">
+      <p>
+        @if (results.value(); as page) { <strong class="text-slate-900">{{ page.total }}</strong> properties }
+      </p>
+      @if (results.isLoading()) { <span class="animate-pulse">Loading...</span> }
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" [class.opacity-60]="results.isLoading()">
+      @for (listing of results.value()?.items ?? []; track listing.id) {
+        <app-listing-card [listing]="listing" />
+      } @empty {
+        @if (!results.isLoading()) {
+          <p class="col-span-full py-16 text-center text-slate-500">No properties match these filters.</p>
+        }
+      }
+    </div>
+
+    @if (totalPages() > 1) {
+      <nav class="mt-8 flex items-center justify-center gap-3">
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1" class="rounded-lg px-3 py-2 ring-1 ring-slate-300 disabled:opacity-40">Previous</button>
+        <span class="text-sm text-slate-600">Page {{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()" class="rounded-lg px-3 py-2 ring-1 ring-slate-300 disabled:opacity-40">Next</button>
+      </nav>
+    }
+  }
+</section>

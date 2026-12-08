@@ -1,0 +1,19 @@
+{
+  "name": "crexi-mvp",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "start": "pnpm --parallel --filter api --filter web run dev",
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test",
+    "db:generate": "pnpm --filter api db:generate",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:seed": "pnpm --filter api db:seed",
+    "db:studio": "pnpm --filter api db:studio",
+    "e2e": "pnpm --filter e2e e2e",
+    "e2e:ui": "pnpm --filter e2e e2e:ui"
+  }
+}
