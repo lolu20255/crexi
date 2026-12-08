@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router, UrlTree } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { isTokenExpired } from './jwt';
 import { LoginRequest, LoginResponse, User } from './models/user';
 
 export const LOGIN_URL = '/api/auth/login';
@@ -36,6 +37,15 @@ export class AuthStore {
     return response.user;
   }
 
+  /** True while a session exists and its token has not expired; an expired session is ended here. */
+  hasLiveSession(): boolean {
+    const token = this.token();
+    if (!token) return false;
+    if (!isTokenExpired(token)) return true;
+    this.logout();
+    return false;
+  }
+
   logout(): void {
     clearStoredSession();
     this.session.set(null);
@@ -58,6 +68,10 @@ function readStoredSession(): Session | null {
   const token = localStorage.getItem(TOKEN_STORAGE_KEY);
   const storedUser = localStorage.getItem(USER_STORAGE_KEY);
   if (!token || !storedUser) return null;
+  if (isTokenExpired(token)) {
+    clearStoredSession(); // An expired session would only fail its first request and bounce the visitor to login.
+    return null;
+  }
   try {
     return { token, user: JSON.parse(storedUser) as User };
   } catch (error) {

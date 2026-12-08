@@ -8,14 +8,14 @@ import { FavoritesStore } from './favorites-store';
 const IDS_URL = '/api/favorites/ids';
 
 describe('FavoritesStore', () => {
-  const signedIn = signal(true);
+  const token = signal<string | null>('token-a');
   let store: FavoritesStore;
   let httpTesting: HttpTestingController;
 
   beforeEach(() => {
-    signedIn.set(true);
+    token.set('token-a');
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthStore, useValue: { isSignedIn: signedIn } }],
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthStore, useValue: { token } }],
     });
     store = TestBed.inject(FavoritesStore);
     httpTesting = TestBed.inject(HttpTestingController);
@@ -71,7 +71,7 @@ describe('FavoritesStore', () => {
     });
 
     it('forgets the ids on logout', () => {
-      signedIn.set(false);
+      token.set(null);
       TestBed.tick();
 
       expect(store.count()).toBe(0);
@@ -79,13 +79,47 @@ describe('FavoritesStore', () => {
     });
   });
 
+  describe('switching users', () => {
+    it("drops the previous user's late ids and loads the new user's", async () => {
+      TestBed.tick();
+      const previousLoad = httpTesting.expectOne(IDS_URL);
+
+      token.set('token-b');
+      TestBed.tick();
+      const nextLoad = httpTesting.expectOne(IDS_URL);
+      nextLoad.flush([9]);
+      await vi.waitFor(() => expect(store.isFavorite(9)).toBe(true));
+      previousLoad.flush([1, 2]);
+      await Promise.resolve();
+
+      expect(store.isFavorite(1)).toBe(false);
+      expect(store.count()).toBe(1);
+    });
+
+    it("does not roll a failed toggle back into the next user's set", async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined); // The store logs the failure on purpose.
+      TestBed.tick();
+      httpTesting.expectOne(IDS_URL).flush([]);
+      const toggled = store.toggle(3);
+
+      token.set('token-b');
+      TestBed.tick();
+      httpTesting.expectOne(IDS_URL).flush([3]);
+      await vi.waitFor(() => expect(store.isFavorite(3)).toBe(true));
+      httpTesting.expectOne('/api/favorites/3').flush('boom', { status: 500, statusText: 'Server Error' });
+      await toggled;
+
+      expect(store.isFavorite(3)).toBe(true);
+    });
+  });
+
   describe('signed out', () => {
     it('does not request ids until the user signs in', async () => {
-      signedIn.set(false);
+      token.set(null);
       TestBed.tick();
       httpTesting.expectNone(IDS_URL);
 
-      signedIn.set(true);
+      token.set('token-a');
       TestBed.tick();
       httpTesting.expectOne(IDS_URL).flush([5]);
 
