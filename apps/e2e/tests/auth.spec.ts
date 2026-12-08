@@ -32,6 +32,19 @@ test.describe('login', () => {
   });
 });
 
+test('an expired stored session lets the visitor stay on a public page', async ({ page }) => {
+  const expired = `header.${Buffer.from(JSON.stringify({ sub: 1, exp: 1 })).toString('base64url')}.signature`;
+  await page.addInitScript((token) => {
+    localStorage.setItem('plotline.token', token);
+    localStorage.setItem('plotline.user', JSON.stringify({ id: 1, name: 'Demo Investor' }));
+  }, expired);
+
+  await page.goto('/listings/1');
+
+  await expect(page).toHaveURL(/\/listings\/1$/);
+  await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible();
+});
+
 test.describe('profile', () => {
   let session: Session;
 

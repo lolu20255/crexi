@@ -70,7 +70,9 @@ analytics. Add later only if the core is done.
 - Shared API types live in the api DTOs; the web app mirrors them in
   `apps/web/src/app/core/models`.
 - Keep each feature as an Angular feature folder and a Nest module with the same
-  name (`listings`, `favorites`).
+  name (`listings`, `favorites`). Auth is the exception: the Nest `auth` and
+  `users` modules (login, `/me`) back the web `login` and `profile` features,
+  named for the page rather than the resource.
 - Reads in Angular use `httpResource`; writes go through `ListingsApi` /
   `FavoritesStore` / `ProfileApi` / `AuthStore`. Route params bind to component
   inputs (`withComponentInputBinding`). `/saved` and `/profile` sit behind
