@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthStore } from './core/auth-store';
 import { FavoritesStore } from './core/favorites-store';
 
 @Component({
@@ -9,4 +10,11 @@ import { FavoritesStore } from './core/favorites-store';
 })
 export class App {
   protected readonly favorites = inject(FavoritesStore);
+  protected readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
+
+  protected logout(): void {
+    this.auth.logout();
+    this.router.navigateByUrl('/');
+  }
 }

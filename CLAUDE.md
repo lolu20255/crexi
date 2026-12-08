@@ -35,9 +35,10 @@ Crexi's logo, branding or scraped listing data.
 apps/api/src/db          schema.ts, database.module.ts, seed.ts (migrations in apps/api/drizzle)
 apps/api/src/listings    GET /listings (filters, sort, pagination), GET/POST/PATCH/DELETE /listings/:id
 apps/api/src/favorites   GET /favorites, GET /favorites/ids, PUT/DELETE /favorites/:listingId
-apps/web/src/app/core     models, ListingsApi, FavoritesStore (optimistic signal store)
+apps/web/src/app/core     models, ListingsApi, ProfileApi, FavoritesStore (optimistic, loads only while signed in),
+                          AuthStore (token + user in localStorage), authInterceptor (Bearer, 401 -> /login), authGuard
 apps/web/src/app/shared   listing card, favorite button, format pipes
-apps/web/src/app/features search, detail, form (create/edit), favorites pages
+apps/web/src/app/features search, detail, form (create/edit), favorites, login, profile pages
 ```
 
 ## MVP scope
@@ -65,7 +66,8 @@ analytics. Add later only if the core is done.
 - Keep each feature as an Angular feature folder and a Nest module with the same
   name (`listings`, `favorites`).
 - Reads in Angular use `httpResource`; writes go through `ListingsApi` /
-  `FavoritesStore`. Route params bind to component inputs
-  (`withComponentInputBinding`).
+  `FavoritesStore` / `ProfileApi` / `AuthStore`. Route params bind to component
+  inputs (`withComponentInputBinding`). `/saved` and `/profile` sit behind
+  `authGuard`.
 - `apps/api/AGENTS.md` and `.claude/skills` came from the Nest 12 scaffold
   (official Nest skills); the NestJS Observe telemetry was removed on purpose.
